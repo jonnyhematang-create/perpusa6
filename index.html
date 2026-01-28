@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perpustakaan Muara Literasi - SMAK 6 PENABUR Jakarta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Source+Sans+Pro:wght@300;400;600&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    .font-heading { font-family: 'Playfair Display', serif; }
+    .font-body { font-family: 'Source Sans Pro', sans-serif; }
+    
+    .category-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .category-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .book-card {
+      transition: all 0.3s ease;
+    }
+    .book-card:hover {
+      transform: scale(1.02);
+    }
+    
+    .modal-overlay {
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .modal-content {
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%);
+    }
+    
+    .toast {
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s;
+    }
+    @keyframes toastIn {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes toastOut {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(100%); opacity: 0; }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full font-body bg-slate-50 text-slate-800">
+  <div id="app" class="h-full w-full overflow-auto"><!-- Header -->
+   <header class="gradient-bg text-white py-8 px-4 shadow-xl">
+    <div class="max-w-6xl mx-auto text-center">
+     <div class="flex items-center justify-center gap-3 mb-3">
+      <svg class="w-12 h-12" viewbox="0 0 64 64" fill="none"><path d="M8 12C8 10.8954 8.89543 10 10 10H28C29.1046 10 30 10.8954 30 12V52C30 53.1046 29.1046 54 28 54H10C8.89543 54 8 53.1046 8 52V12Z" fill="#f59e0b" /> <path d="M34 12C34 10.8954 34.8954 10 36 10H54C55.1046 10 56 10.8954 56 12V52C56 53.1046 55.1046 54 54 54H36C34.8954 54 34 53.1046 34 52V12Z" fill="#fbbf24" /> <path d="M30 14H34V50H30V14Z" fill="#92400e" /> <circle cx="19" cy="24" r="4" fill="#fef3c7" /> <rect x="12" y="32" width="14" height="2" rx="1" fill="#fef3c7" /> <rect x="12" y="38" width="10" height="2" rx="1" fill="#fef3c7" />
+      </svg>
+      <h1 id="library-name" class="font-heading text-3xl md:text-4xl font-bold">Muara Literasi</h1>
+     </div>
+     <p id="school-name" class="text-amber-200 text-lg">SMAK 6 PENABUR Jakarta</p>
+     <p id="welcome-text" class="text-slate-200 mt-2 text-sm">Selamat datang di perpustakaan digital kami</p>
+    </div>
+   </header><!-- Search & Add Section -->
+   <div class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+     <div class="relative flex-1 w-full max-w-xl"><input type="text" id="search-input" placeholder="Cari buku berdasarkan judul, pengarang, atau ISBN..." class="w-full px-5 py-3 pl-12 rounded-full border-2 border-slate-200 focus:border-amber-400 focus:outline-none shadow-sm text-slate-700">
+      <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+     </div><button id="add-book-btn" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-full shadow-lg transition-all flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg> Tambah Koleksi </button>
+    </div>
+   </div><!-- Navigation Tabs -->
+   <div class="max-w-6xl mx-auto px-4">
+    <div class="flex gap-2 border-b border-slate-200"><button id="tab-categories" class="tab-btn px-6 py-3 font-semibold text-amber-600 border-b-2 border-amber-500"> Kategori Dewey </button> <button id="tab-collection" class="tab-btn px-6 py-3 font-semibold text-slate-500 hover:text-slate-700 border-b-2 border-transparent"> Koleksi Buku </button>
+    </div>
+   </div><!-- Categories View -->
+   <div id="categories-view" class="max-w-6xl mx-auto px-4 py-8">
+    <h2 class="font-heading text-2xl font-bold text-slate-800 mb-6 text-center">Klasifikasi Desimal Dewey</h2>
+    <div id="categories-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"><!-- Categories will be rendered here -->
+    </div>
+   </div><!-- Collection View -->
+   <div id="collection-view" class="max-w-6xl mx-auto px-4 py-8 hidden">
+    <div class="flex items-center justify-between mb-6">
+     <h2 class="font-heading text-2xl font-bold text-slate-800"><span id="collection-title">Semua Koleksi</span> <span id="book-count" class="text-lg font-normal text-slate-500 ml-2">(0 buku)</span></h2><button id="back-to-categories" class="hidden px-4 py-2 text-slate-600 hover:text-slate-800 flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg> Kembali </button>
+    </div>
+    <div id="books-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Books will be rendered here -->
+    </div>
+    <div id="empty-collection" class="hidden text-center py-16">
+     <svg class="w-24 h-24 mx-auto text-slate-300 mb-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+     </svg>
+     <p class="text-slate-500 text-lg">Belum ada buku dalam koleksi ini</p>
+     <p class="text-slate-400 text-sm mt-2">Klik "Tambah Koleksi" untuk menambahkan buku baru</p>
+    </div>
+   </div><!-- Add Book Modal -->
+   <div id="add-modal" class="fixed inset-0 bg-black/50 z-50 hidden modal-overlay flex items-center justify-center p-4">
+    <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90%] overflow-auto">
+     <div class="p-6 border-b border-slate-100">
+      <div class="flex items-center justify-between">
+       <h3 class="font-heading text-xl font-bold text-slate-800">Tambah Koleksi Buku</h3><button id="close-modal" class="text-slate-400 hover:text-slate-600">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg></button>
+      </div>
+     </div>
+     <form id="add-book-form" class="p-6 space-y-4">
+      <div><label for="book-title" class="block text-sm font-semibold text-slate-700 mb-1">Judul Buku *</label> <input type="text" id="book-title" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100">
+      </div>
+      <div><label for="book-author" class="block text-sm font-semibold text-slate-700 mb-1">Pengarang *</label> <input type="text" id="book-author" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100">
+      </div>
+      <div><label for="book-isbn" class="block text-sm font-semibold text-slate-700 mb-1">ISBN</label> <input type="text" id="book-isbn" class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100" placeholder="Contoh: 978-602-1234-56-7">
+      </div>
+      <div><label for="book-dewey" class="block text-sm font-semibold text-slate-700 mb-1">Klasifikasi Dewey *</label> <select id="book-dewey" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100"> <option value="">Pilih Kategori</option> <option value="000">000 - Komputer, Informasi &amp; Referensi Umum</option> <option value="100">100 - Filsafat &amp; Psikologi</option> <option value="200">200 - Agama</option> <option value="300">300 - Ilmu Sosial</option> <option value="400">400 - Bahasa</option> <option value="500">500 - Sains</option> <option value="600">600 - Teknologi</option> <option value="700">700 - Seni &amp; Rekreasi</option> <option value="800">800 - Sastra</option> <option value="900">900 - Sejarah &amp; Geografi</option> </select>
+      </div>
+      <div><label for="book-link" class="block text-sm font-semibold text-slate-700 mb-1">Link Buku (FlipHTML5) *</label> <input type="url" id="book-link" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100" placeholder="https://fliphtml5.com/...">
+       <p class="text-xs text-slate-400 mt-1">Masukkan link dari FlipHTML5 untuk membaca buku secara online</p>
+      </div>
+      <div id="form-error" class="hidden text-red-500 text-sm bg-red-50 p-3 rounded-lg"></div>
+      <div id="limit-warning" class="hidden text-amber-600 text-sm bg-amber-50 p-3 rounded-lg">
+       ⚠️ Batas maksimum 999 buku telah tercapai. Hapus beberapa buku untuk menambah koleksi baru.
+      </div>
+      <div class="flex gap-3 pt-4"><button type="button" id="cancel-add" class="flex-1 px-4 py-3 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors"> Batal </button> <button type="submit" id="submit-book" class="flex-1 px-4 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"> <span id="submit-text">Simpan Buku</span>
+        <svg id="submit-spinner" class="hidden animate-spin w-5 h-5" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+        </svg></button>
+      </div>
+     </form>
+    </div>
+   </div><!-- Book Reader Modal -->
+   <div id="reader-modal" class="fixed inset-0 bg-black/90 z-50 hidden modal-overlay flex flex-col">
+    <div class="flex items-center justify-between p-4 bg-slate-900 text-white">
+     <h3 id="reader-title" class="font-heading text-lg font-semibold truncate"></h3><button id="close-reader" class="p-2 hover:bg-slate-700 rounded-lg transition-colors">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg></button>
+    </div>
+    <div class="flex-1 bg-white"><iframe id="book-iframe" class="w-full h-full" frameborder="0" allowfullscreen></iframe>
+    </div>
+   </div><!-- Delete Confirmation Modal -->
+   <div id="delete-modal" class="fixed inset-0 bg-black/50 z-50 hidden modal-overlay flex items-center justify-center p-4">
+    <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-sm">
+     <div class="p-6 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+       <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+       </svg>
+      </div>
+      <h3 class="font-heading text-xl font-bold text-slate-800 mb-2">Hapus Buku?</h3>
+      <p id="delete-book-title" class="text-slate-500 mb-6"></p>
+      <div class="flex gap-3"><button id="cancel-delete" class="flex-1 px-4 py-3 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors"> Batal </button> <button id="confirm-delete" class="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"> <span id="delete-text">Hapus</span>
+        <svg id="delete-spinner" class="hidden animate-spin w-5 h-5" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+        </svg></button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Toast Container -->
+   <div id="toast-container" class="fixed bottom-4 right-4 z-50"></div>
+  </div>
+  <script>
+    // Dewey Decimal Categories
+    const deweyCategories = [
+      { code: '000', name: 'Komputer, Informasi & Referensi Umum', color: 'from-slate-500 to-slate-700', icon: '💻' },
+      { code: '100', name: 'Filsafat & Psikologi', color: 'from-purple-500 to-purple-700', icon: '🧠' },
+      { code: '200', name: 'Agama', color: 'from-amber-500 to-amber-700', icon: '🙏' },
+      { code: '300', name: 'Ilmu Sosial', color: 'from-blue-500 to-blue-700', icon: '👥' },
+      { code: '400', name: 'Bahasa', color: 'from-green-500 to-green-700', icon: '📝' },
+      { code: '500', name: 'Sains', color: 'from-cyan-500 to-cyan-700', icon: '🔬' },
+      { code: '600', name: 'Teknologi', color: 'from-orange-500 to-orange-700', icon: '⚙️' },
+      { code: '700', name: 'Seni & Rekreasi', color: 'from-pink-500 to-pink-700', icon: '🎨' },
+      { code: '800', name: 'Sastra', color: 'from-rose-500 to-rose-700', icon: '📚' },
+      { code: '900', name: 'Sejarah & Geografi', color: 'from-teal-500 to-teal-700', icon: '🌍' }
+    ];
+
+    // Default configuration
+    const defaultConfig = {
+      library_name: 'Muara Literasi',
+      school_name: 'SMAK 6 PENABUR Jakarta',
+      welcome_text: 'Selamat datang di perpustakaan digital kami',
+      primary_color: '#1e3a5f',
+      accent_color: '#f59e0b',
+      text_color: '#1e293b',
+      surface_color: '#f8fafc',
+      secondary_color: '#64748b'
+    };
+
+    // State
+    let allBooks = [];
+    let currentFilter = null;
+    let bookToDelete = null;
+
+    // DOM Elements
+    const categoriesView = document.getElementById('categories-view');
+    const collectionView = document.getElementById('collection-view');
+    const categoriesGrid = document.getElementById('categories-grid');
+    const booksGrid = document.getElementById('books-grid');
+    const searchInput = document.getElementById('search-input');
+    const addModal = document.getElementById('add-modal');
+    const readerModal = document.getElementById('reader-modal');
+    const deleteModal = document.getElementById('delete-modal');
+    const addBookForm = document.getElementById('add-book-form');
+    const tabCategories = document.getElementById('tab-categories');
+    const tabCollection = document.getElementById('tab-collection');
+
+    // Initialize Element SDK
+    const elementHandler = {
+      defaultConfig,
+      onConfigChange: async (config) => {
+        document.getElementById('library-name').textContent = config.library_name || defaultConfig.library_name;
+        document.getElementById('school-name').textContent = config.school_name || defaultConfig.school_name;
+        document.getElementById('welcome-text').textContent = config.welcome_text || defaultConfig.welcome_text;
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['library_name', config.library_name || defaultConfig.library_name],
+        ['school_name', config.school_name || defaultConfig.school_name],
+        ['welcome_text', config.welcome_text || defaultConfig.welcome_text]
+      ])
+    };
+
+    // Initialize Data SDK
+    const dataHandler = {
+      onDataChanged: (data) => {
+        allBooks = data;
+        renderBooks();
+        updateBookCount();
+      }
+    };
+
+    // Show toast notification
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast px-4 py-3 rounded-lg shadow-lg mb-2 flex items-center gap-2 ${
+        type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+      }`;
+      toast.innerHTML = `
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          ${type === 'success' 
+            ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>'
+            : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>'}
+        </svg>
+        <span>${message}</span>
+      `;
+      document.getElementById('toast-container').appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Render categories
+    function renderCategories() {
+      categoriesGrid.innerHTML = deweyCategories.map(cat => `
+        <div class="category-card cursor-pointer bg-gradient-to-br ${cat.color} rounded-xl p-4 text-white shadow-lg" data-code="${cat.code}">
+          <div class="text-3xl mb-2">${cat.icon}</div>
+          <div class="text-2xl font-bold font-heading">${cat.code}</div>
+          <div class="text-sm opacity-90 mt-1 leading-tight">${cat.name}</div>
+          <div class="text-xs opacity-75 mt-2" id="count-${cat.code}">0 buku</div>
+        </div>
+      `).join('');
+
+      categoriesGrid.querySelectorAll('.category-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const code = card.dataset.code;
+          currentFilter = code;
+          showCollection(code);
+        });
+      });
+    }
+
+    // Update category counts
+    function updateCategoryCounts() {
+      deweyCategories.forEach(cat => {
+        const count = allBooks.filter(b => b.dewey_code === cat.code).length;
+        const countEl = document.getElementById(`count-${cat.code}`);
+        if (countEl) countEl.textContent = `${count} buku`;
+      });
+    }
+
+    // Render books
+    function renderBooks() {
+      const searchTerm = searchInput.value.toLowerCase();
+      let filteredBooks = allBooks;
+
+      if (currentFilter) {
+        filteredBooks = filteredBooks.filter(b => b.dewey_code === currentFilter);
+      }
+
+      if (searchTerm) {
+        filteredBooks = filteredBooks.filter(b => 
+          b.title.toLowerCase().includes(searchTerm) ||
+          b.author.toLowerCase().includes(searchTerm) ||
+          (b.isbn && b.isbn.toLowerCase().includes(searchTerm))
+        );
+      }
+
+      const emptyEl = document.getElementById('empty-collection');
+      
+      if (filteredBooks.length === 0) {
+        booksGrid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        booksGrid.innerHTML = filteredBooks.map(book => {
+          const category = deweyCategories.find(c => c.code === book.dewey_code);
+          return `
+            <div class="book-card bg-white rounded-xl shadow-md overflow-hidden border border-slate-100" data-id="${book.__backendId}">
+              <div class="bg-gradient-to-br ${category ? category.color : 'from-slate-500 to-slate-700'} p-6 text-white">
+                <div class="text-4xl mb-2">${category ? category.icon : '📖'}</div>
+                <div class="text-xs bg-white/20 rounded-full px-2 py-1 inline-block">${book.dewey_code} - ${category ? category.name : 'Umum'}</div>
+              </div>
+              <div class="p-4">
+                <h3 class="font-heading font-bold text-slate-800 text-lg leading-tight mb-1">${book.title}</h3>
+                <p class="text-slate-500 text-sm mb-2">${book.author}</p>
+                ${book.isbn ? `<p class="text-slate-400 text-xs mb-3">ISBN: ${book.isbn}</p>` : ''}
+                <div class="flex gap-2">
+                  <button class="read-btn flex-1 px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-1" data-link="${book.book_link}" data-title="${book.title}">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    Baca
+                  </button>
+                  <button class="delete-btn px-3 py-2 bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-red-500 rounded-lg transition-colors" data-id="${book.__backendId}" data-title="${book.title}">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Add event listeners
+        booksGrid.querySelectorAll('.read-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const link = btn.dataset.link;
+            const title = btn.dataset.title;
+            openReader(link, title);
+          });
+        });
+
+        booksGrid.querySelectorAll('.delete-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const title = btn.dataset.title;
+            showDeleteConfirm(id, title);
+          });
+        });
+      }
+
+      updateCategoryCounts();
+    }
+
+    // Update book count display
+    function updateBookCount() {
+      let count = allBooks.length;
+      if (currentFilter) {
+        count = allBooks.filter(b => b.dewey_code === currentFilter).length;
+      }
+      document.getElementById('book-count').textContent = `(${count} buku)`;
+    }
+
+    // Show collection view
+    function showCollection(categoryCode = null) {
+      currentFilter = categoryCode;
+      categoriesView.classList.add('hidden');
+      collectionView.classList.remove('hidden');
+      
+      tabCategories.classList.remove('text-amber-600', 'border-amber-500');
+      tabCategories.classList.add('text-slate-500', 'border-transparent');
+      tabCollection.classList.add('text-amber-600', 'border-amber-500');
+      tabCollection.classList.remove('text-slate-500', 'border-transparent');
+
+      const backBtn = document.getElementById('back-to-categories');
+      const titleEl = document.getElementById('collection-title');
+      
+      if (categoryCode) {
+        const category = deweyCategories.find(c => c.code === categoryCode);
+        titleEl.textContent = category ? `${category.code} - ${category.name}` : 'Koleksi Buku';
+        backBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = 'Semua Koleksi';
+        backBtn.classList.add('hidden');
+      }
+
+      renderBooks();
+    }
+
+    // Show categories view
+    function showCategories() {
+      currentFilter = null;
+      collectionView.classList.add('hidden');
+      categoriesView.classList.remove('hidden');
+      
+      tabCollection.classList.remove('text-amber-600', 'border-amber-500');
+      tabCollection.classList.add('text-slate-500', 'border-transparent');
+      tabCategories.classList.add('text-amber-600', 'border-amber-500');
+      tabCategories.classList.remove('text-slate-500', 'border-transparent');
+    }
+
+    // Open book reader
+    function openReader(link, title) {
+      document.getElementById('reader-title').textContent = title;
+      document.getElementById('book-iframe').src = link;
+      readerModal.classList.remove('hidden');
+    }
+
+    // Close reader
+    function closeReader() {
+      readerModal.classList.add('hidden');
+      document.getElementById('book-iframe').src = '';
+    }
+
+    // Show delete confirmation
+    function showDeleteConfirm(id, title) {
+      bookToDelete = allBooks.find(b => b.__backendId === id);
+      document.getElementById('delete-book-title').textContent = `"${title}"`;
+      deleteModal.classList.remove('hidden');
+    }
+
+    // Delete book
+    async function deleteBook() {
+      if (!bookToDelete) return;
+
+      const deleteBtn = document.getElementById('confirm-delete');
+      const deleteText = document.getElementById('delete-text');
+      const deleteSpinner = document.getElementById('delete-spinner');
+
+      deleteBtn.disabled = true;
+      deleteText.textContent = 'Menghapus...';
+      deleteSpinner.classList.remove('hidden');
+
+      const result = await window.dataSdk.delete(bookToDelete);
+      
+      deleteBtn.disabled = false;
+      deleteText.textContent = 'Hapus';
+      deleteSpinner.classList.add('hidden');
+      deleteModal.classList.add('hidden');
+
+      if (result.isOk) {
+        showToast('Buku berhasil dihapus');
+      } else {
+        showToast('Gagal menghapus buku', 'error');
+      }
+      
+      bookToDelete = null;
+    }
+
+    // Handle form submission
+    async function handleAddBook(e) {
+      e.preventDefault();
+
+      if (allBooks.length >= 999) {
+        document.getElementById('limit-warning').classList.remove('hidden');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-book');
+      const submitText = document.getElementById('submit-text');
+      const submitSpinner = document.getElementById('submit-spinner');
+      const formError = document.getElementById('form-error');
+
+      const title = document.getElementById('book-title').value.trim();
+      const author = document.getElementById('book-author').value.trim();
+      const isbn = document.getElementById('book-isbn').value.trim();
+      const deweyCode = document.getElementById('book-dewey').value;
+      const bookLink = document.getElementById('book-link').value.trim();
+
+      if (!title || !author || !deweyCode || !bookLink) {
+        formError.textContent = 'Mohon lengkapi semua field yang wajib diisi';
+        formError.classList.remove('hidden');
+        return;
+      }
+
+      formError.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitText.textContent = 'Menyimpan...';
+      submitSpinner.classList.remove('hidden');
+
+      const category = deweyCategories.find(c => c.code === deweyCode);
+      
+      const result = await window.dataSdk.create({
+        title,
+        author,
+        isbn,
+        dewey_code: deweyCode,
+        dewey_category: category ? category.name : '',
+        book_link: bookLink,
+        created_at: new Date().toISOString()
+      });
+
+      submitBtn.disabled = false;
+      submitText.textContent = 'Simpan Buku';
+      submitSpinner.classList.add('hidden');
+
+      if (result.isOk) {
+        addModal.classList.add('hidden');
+        addBookForm.reset();
+        showToast('Buku berhasil ditambahkan');
+      } else {
+        formError.textContent = 'Gagal menyimpan buku. Silakan coba lagi.';
+        formError.classList.remove('hidden');
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('add-book-btn').addEventListener('click', () => {
+      document.getElementById('limit-warning').classList.toggle('hidden', allBooks.length < 999);
+      addModal.classList.remove('hidden');
+    });
+
+    document.getElementById('close-modal').addEventListener('click', () => {
+      addModal.classList.add('hidden');
+    });
+
+    document.getElementById('cancel-add').addEventListener('click', () => {
+      addModal.classList.add('hidden');
+    });
+
+    document.getElementById('close-reader').addEventListener('click', closeReader);
+
+    document.getElementById('cancel-delete').addEventListener('click', () => {
+      deleteModal.classList.add('hidden');
+      bookToDelete = null;
+    });
+
+    document.getElementById('confirm-delete').addEventListener('click', deleteBook);
+
+    addBookForm.addEventListener('submit', handleAddBook);
+
+    tabCategories.addEventListener('click', showCategories);
+    tabCollection.addEventListener('click', () => showCollection());
+
+    document.getElementById('back-to-categories').addEventListener('click', showCategories);
+
+    searchInput.addEventListener('input', renderBooks);
+
+    // Close modals on overlay click
+    addModal.addEventListener('click', (e) => {
+      if (e.target === addModal) addModal.classList.add('hidden');
+    });
+
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) {
+        deleteModal.classList.add('hidden');
+        bookToDelete = null;
+      }
+    });
+
+    // Initialize
+    async function init() {
+      renderCategories();
+      
+      if (window.elementSdk) {
+        window.elementSdk.init(elementHandler);
+      }
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      }
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c4e72a4629cb5a6',t:'MTc2OTU4MTg5Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
